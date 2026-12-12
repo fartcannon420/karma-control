@@ -1,0 +1,10 @@
+# build outputs
+*.asi
+*.obj
+*.lib
+*.exp
+*.pdb
+# runtime files
+*.log
+karma.ini
+*.zip
