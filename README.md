@@ -1,3 +1,5 @@
+![Karma Control](assets/banner.png)
+
 # Karma Control 1.0.0
 
 A **VISE** mod, tested on **Larpcity**.
