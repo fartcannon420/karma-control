@@ -4,7 +4,8 @@
 
 A **VISE** mod, tested on **Larpcity**.
 
-Karma Control lets you see your karma/sanity level and edit it directly from the VISE menu.
+Karma Control lets you see your karma/sanity level and edit it directly from the VISE menu, and
+keeps the on-screen karma UI notification accurate when a mode changes how karma counts.
 
 ## Features
 
