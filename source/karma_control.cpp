@@ -19,6 +19,7 @@
 //   record+0x004 u32 character key, +0x140 u32 state, +0x144 float karma, +0x148 u32 condition
 
 #include <windows.h>
+#include <share.h>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -181,6 +182,7 @@ static wchar_t g_iniPath[MAX_PATH];
 static volatile float g_negMult = 1.0f;
 static volatile float g_posMult = 1.0f;
 static volatile bool g_debug = false;
+static volatile bool g_hudReroute = true;   // [hud] reroute: flipped changes are sent under an event of the new sign
 struct Override { uint32_t id; float mult; };
 static Override g_over[1024];
 static volatile LONG g_overCount = 0;
@@ -199,6 +201,11 @@ static const char* kDefaultIni =
     "; Per-event overrides (event id from karma_control.log = multiplier). Example:\r\n"
     "; 483D975D=0\r\n"
     "[events]\r\n"
+    "\r\n"
+    "; reroute=1: when a multiplier flips a change's sign (Psycho, Inverted, negative overrides), the game is\r\n"
+    "; given an event of the new sign, so its on-screen notice matches what happened. 0 = the game's own event.\r\n"
+    "[hud]\r\n"
+    "reroute=1\r\n"
     "\r\n"
     "; debug=1 also logs the game's whole karma event table on every load and the tier borders.\r\n"
     "[debug]\r\n"
@@ -225,6 +232,7 @@ static void LoadIni(bool force) {
     float neg = ReadFloat(L"karma", L"negative_multiplier", 1.0f);
     float pos = ReadFloat(L"karma", L"positive_multiplier", 1.0f);
     g_debug = ReadFloat(L"debug", L"debug", 0.0f) != 0.0f;
+    g_hudReroute = ReadFloat(L"hud", L"reroute", 1.0f) != 0.0f;
 
     static wchar_t keys[32768];
     DWORD n = GetPrivateProfileStringW(L"events", nullptr, L"", keys, 32768, g_iniPath);
@@ -242,8 +250,8 @@ static void LoadIni(bool force) {
     memcpy(g_over, tmp, sizeof(Override) * count);
     g_overCount = count;
     ReleaseSRWLockExclusive(&g_overLock);
-    Log("settings: negative x%g, positive x%g, %ld per-event override(s)%s", (double)neg, (double)pos, count,
-        g_debug ? ", debug on" : "");
+    Log("settings: negative x%g, positive x%g, %ld per-event override(s), notice reroute %s%s", (double)neg, (double)pos, count,
+        g_hudReroute ? "on" : "off", g_debug ? ", debug on" : "");
 }
 
 static float MultiplierFor(uint32_t eventId, float amount, bool* overridden) {
@@ -255,6 +263,10 @@ static float MultiplierFor(uint32_t eventId, float amount, bool* overridden) {
     ReleaseSRWLockShared(&g_overLock);
     return m;
 }
+
+// Events of each sign that apply() is known to take with any amount (the menu's raise/lower path, measured
+// session 8). Defined again below for HookSetValue; same values.
+static const uint32_t kNoticeNegEvent = 0x483D975D, kNoticePosEvent = 0x8A530A2D;
 
 static void HookApply(void* record, uint32_t eventId, float amountIn) {
     bool overridden = false;
@@ -271,7 +283,14 @@ static void HookApply(void* record, uint32_t eventId, float amountIn) {
         ok = true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {}
 
-    g_origApply(record, eventId, amount);
+    // apply() builds the on-screen notice from the event id (its flags and per-state data), not only from the
+    // amount (read from 0x2848C3D-0x2848C8C). So a change whose sign the multiplier flipped is sent under an
+    // event of the new sign; otherwise the notice keeps the game's original sign.
+    uint32_t sendEvent = eventId;
+    bool flipped = amountIn != 0.0f && amount != 0.0f && ((amount > 0.0f) != (amountIn > 0.0f));
+    if (flipped && g_hudReroute) sendEvent = amount > 0.0f ? kNoticePosEvent : kNoticeNegEvent;
+
+    g_origApply(record, sendEvent, amount);
 
     if (ok) {
         __try {
@@ -283,6 +302,7 @@ static void HookApply(void* record, uint32_t eventId, float amountIn) {
             eventId, CharName(key), key, state, (double)amountIn, (double)mult, overridden ? " (override)" : "",
             (double)amount, (double)before, (double)after, cond,
             (mult == 0.0f && after != before) ? "  !! CHANGED ANYWAY" : "");
+        if (sendEvent != eventId) Log("  notice: sign flipped, sent to the game as event %08X", sendEvent);
     } else {
         Log("EVENT %08X  record=%p (unreadable) game_amount=%g x%g", eventId, record, (double)amountIn, (double)mult);
     }
@@ -489,7 +509,7 @@ BOOL APIENTRY DllMain(HMODULE mod, DWORD reason, LPVOID) {
         wcscpy_s(g_iniPath, path);
         wcscat_s(g_iniPath, L"karma.ini");
         wcscat_s(path, L"karma_control.log");
-        _wfopen_s(&g_log, path, L"w");
+        g_log = _wfsopen(path, L"w", _SH_DENYWR);   // readers allowed while the game runs
         Log("karma_control loaded");
         HANDLE h = CreateThread(nullptr, 0, Worker, nullptr, 0, nullptr);
         if (h) CloseHandle(h);

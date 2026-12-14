@@ -1,6 +1,6 @@
-![Karma Control](assets/banner.png)
+﻿![Karma Control](assets/banner.png)
 
-# Karma Control 1.0.0
+# Karma Control
 
 A **VISE** mod, tested on **Larpcity**.
 
@@ -23,13 +23,16 @@ Karma Control lets you see your karma/sanity level and edit it directly from the
   | **Psycho** | **raise** karma when you would normally lose it |
   | **Inverted** | **raise** karma for **negative** acts, **lower** it for **positive** ones |
 
+  In Psycho and Inverted, the game's on-screen karma notice shows the change as it really
+  happened: a crime that raises your karma shows a gain.
+
 - **Irredeemable warnings:** below the lowest tier there is a hidden scale with 3 steps: 1st
   warning, 2nd warning, then **Irredeemable**, which freezes your karma in the negative. The menu
   shows which step you are on and lets you change it (including back to none).
 
 ## The menu
 
-Open the VISE menu (**F4** or **Insert**) → **Extensions** → **Karma**
+Open the VISE menu (**F4** or **Insert**) â†’ **Extensions** â†’ **Karma**
 
 ```
 Character: HARDENED (score -25)          <- your tier and score
@@ -80,7 +83,7 @@ Worst possible (-100), and Score at load.
 2. Copy the `bin` folder from this zip over your runner's `bin` folder, so that you have:
    - `bin\plugins\karma_control.asi`
    - `bin\scripts\karma_adjust.luau`
-3. Start the game, load a save, then open **F4 → Extensions → Karma**.
+3. Start the game, load a save, then open **F4 â†’ Extensions â†’ Karma**.
 
 A fresh install starts in **Normal** mode, so nothing changes until you choose something.
 
@@ -109,6 +112,15 @@ event id shown in `karma_control.log`:
 ```
 [events]
 483D975D=0     ; this event no longer changes karma
+```
+
+When a mode or a negative multiplier flips a change (a loss that now counts as a gain, or the
+other way round), the mod hands it to the game as a karma event of the new sign, so the notice
+matches. To get the game's own notice back, add:
+
+```
+[hud]
+reroute=0
 ```
 
 Set `debug=1` under `[debug]` to log the full karma event list each time a save loads.

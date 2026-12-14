@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+- Psycho and Inverted: the game's on-screen karma notice now shows the change as it happened
+  (a crime that raises karma shows a gain). Can be switched off with `[hud] reroute=0` in karma.ini.
+- karma_control.log can be read while the game is running.
+
 ## 1.0.0
 - First release. VISE 0.4.0 mod, tested on Larp.
 - One-page Karma menu in vise-menu: tier and score, meter with tier borders.
