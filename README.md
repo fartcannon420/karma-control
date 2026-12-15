@@ -33,7 +33,7 @@ keeps the on-screen karma UI notification accurate when a mode changes how karma
 
 ## The menu
 
-Open the VISE menu (**F4** or **Insert**) â†’ **Extensions** â†’ **Karma**
+Open the VISE menu (**F4** or **Insert**) > **Extensions** > **Karma**
 
 ```
 Character: HARDENED (score -25)          <- your tier and score
@@ -84,7 +84,7 @@ Worst possible (-100), and Score at load.
 2. Copy the `bin` folder from this zip over your runner's `bin` folder, so that you have:
    - `bin\plugins\karma_control.asi`
    - `bin\scripts\karma_adjust.luau`
-3. Start the game, load a save, then open **F4 â†’ Extensions â†’ Karma**.
+3. Start the game, load a save, then open **F4 > Extensions > Karma**.
 
 A fresh install starts in **Normal** mode, so nothing changes until you choose something.
 
