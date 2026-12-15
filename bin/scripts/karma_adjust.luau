@@ -7,8 +7,8 @@
 --   * Karma score: one number per character, game limits -100 .. +10 (measured).
 --   * Tier comes from the score alone. Borders measured with the game's level function:
 --       above -11 level 7, -41 < x <= -11 level 5, -71 < x <= -41 level 4, x <= -71 level 2.
---     Tier names are INFERRED from the game's text (Professional, Hardened, Ruthless,
---     Psychopathic, then Irredeemable) lined up with those four levels.
+--     Tier names are the game's own (english text: Professional 04, Hardened 03, Violent 02,
+--     Psycho 01, then Irredeemable); their order against the four levels is inferred.
 --   * Below the score is the "condition" (0..3). Here: Irredeemable warnings. 3 = Irredeemable:
 --     the game ignores every karma change while it is 3 (read from code), so raise/lower do
 --     nothing until warnings are set back to none. The setter is a plain store (measured both ways).
@@ -34,8 +34,8 @@ local METER_CELLS = 24
 
 -- Tiers, worst to best. `top` = highest score still in this tier (measured borders).
 local TIERS = {
-    { name = "Psychopathic", top = -71, jump = -85 },
-    { name = "Ruthless", top = -41, jump = -55 },
+    { name = "Psycho", top = -71, jump = -85 },
+    { name = "Violent", top = -41, jump = -55 },
     { name = "Hardened", top = -11, jump = -25 },
     { name = "Professional", top = KARMA_MAX, jump = 0 },
 }
@@ -129,8 +129,8 @@ end)()
 local JUMPS: { { name: string, value: number? } } = {
     { name = "Professional", value = 0 },
     { name = "Hardened", value = -25 },
-    { name = "Ruthless", value = -55 },
-    { name = "Psychopathic", value = -85 },
+    { name = "Violent", value = -55 },
+    { name = "Psycho", value = -85 },
     { name = "Best possible", value = KARMA_MAX },
     { name = "Worst possible", value = KARMA_MIN },
     { name = "Score at load", value = nil }, -- filled from `original`

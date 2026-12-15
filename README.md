@@ -48,7 +48,7 @@ Lock karma where it is                   <- on/off
 Irredeemable: none  (press to change)    <- none / 1st warning / 2nd warning / IRREDEEMABLE
 ```
 
-Jump targets: Professional, Hardened, Ruthless, Psychopathic, Best possible (+10),
+Jump targets: Professional, Hardened, Violent, Psycho, Best possible (+10),
 Worst possible (-100), and Score at load.
 
 ## How karma works
@@ -60,8 +60,8 @@ Worst possible (-100), and Score at load.
   |---|---|
   | above -11 | Professional |
   | -41 to -11 | Hardened |
-  | -71 to -41 | Ruthless |
-  | -100 to -71 | Psychopathic |
+  | -71 to -41 | Violent |
+  | -100 to -71 | Psycho |
 
 - If you keep committing crimes at -100, the hidden warning scale starts climbing. At
   **Irredeemable**, karma stops changing at all, so the raise and lower buttons do nothing until

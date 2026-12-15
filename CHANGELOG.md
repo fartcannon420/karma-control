@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.1.1
+- Tier names now match the game: Violent and Psycho (were Ruthless and Psychopathic).
+
 ## 1.1.0
 - Made karma UI notification accurate. Disable with `[hud] reroute=0` in `bin\plugins\karma.ini`
 
