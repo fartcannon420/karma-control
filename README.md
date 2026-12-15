@@ -1,4 +1,8 @@
+
+
 ﻿![Karma Control](assets/banner.png)
+
+https://github.com/user-attachments/assets/6928aa0b-3060-40ff-ad86-dbd5a9da8094
 
 # Karma Control
 
